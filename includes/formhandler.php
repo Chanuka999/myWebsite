@@ -1,25 +1,41 @@
 <?php
 
 if($_SERVER["REQUEST_METHOD"] == "POST"){
-    $firstName = htmlspecialchars($_POST["firstname"]);
-    $lastName = htmlspecialchars($_POST["lastname"]);
-    $favouritepet = htmlspecialchars($_POST["favouritepet"]);
+   $username = $_POST["username"];
+   $pwd = $_POST["pwd"];
+   $email = $_POST["email"];
 
-    if(empty($firstName)){
-      
-        header("Location: ../index.php");
-          exit();
-    }
+   try {
+     require_once "dbh.inc.php";
 
-    echo "Thease are the data,that the user submitted";
-    echo "<br>";
-    echo $firstName;
-    echo "<br>";
-    echo $lastName;
-    echo "<br>";
-    echo $favouritepet;
+     $query = "INSERT INTO users(username,pwd,email) VALUES(:username,:pwd,:email);";
 
+     $stmt = $pdo->prepare($query);
+
+     $options = [
+    'cost' =>12
+     ];
+
+    $hashedPwd = password_hash($pwd,PASSWORD_BCRYPT,$options);
+
+     $stmt->bindParam(":username",$username);
+     $stmt->bindParam(":pwd",$hashedPwd);
+     $stmt->bindParam(":email",$email);
+
+     $stmt->execute();
+
+     $pdo = null;
+     $stmt = null;
+
+     header("Location: ../main.php");
+
+     die();
+   } catch (PDOException $e) {
+      die("Query faild: " . $e->getMessage());
+   }
  
+}else{
+    header("Location: ../main.php");
 }
 
 ?>
