@@ -8,7 +8,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     try {
         require_once "dbh.inc.php";
         require_once "signup_model.inc.php";
-        require_once "signup_contr.inc.php";
+        require_once "signup_controler.inc.php";
 
         $errors = [];
 
@@ -16,7 +16,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
               $errors["empty_input"] = "Fill in all fields!";
         }
         if(is_email_invalid($email)){
-              $errors["invalid_email"] = "Invali email used";
+              $errors["invalid_email"] = "Invalid email used";
         }if(is_username_taken($pdo,$username)){
                $errors["username_taken"] = "usename already taken!";
         }if(is_email_registered($pdo,$email)){
@@ -26,10 +26,24 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 
         if($errors){
             $_SESSION["errors_signup"] = $errors;
-            header("Location:../index.php");
+           
+            $signupData = [
+                "username" => $username,
+                "email" => $email
+            ];
+            $_SESSION["signup_data"] = $signupData;
+             header("Location:../index.php");
+            die();
         }
 
+        
 
+        create_user($pdo,$pwd,$username,$email);
+         header("Location: ../index.php?signup=success");
+
+         $pdo = null;
+         $stmt = null;
+    die();
     } catch (PDOException $e) {
         die("Connection failed " . $e->getMessage());
     }

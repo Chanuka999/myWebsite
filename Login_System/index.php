@@ -2,6 +2,7 @@
 
 require_once 'includes/config_session.inc.php';
 require_once 'includes/signup_view_inc.php';
+require_once 'includes/login.view.inc.php';
 
 
 
@@ -97,18 +98,35 @@ require_once 'includes/signup_view_inc.php';
     </head>
 <body>
 
-    <h3>Login</h3>
+    <h3>
+        <?php
+          if(!isset($_SESSION["user_id"])){
+            ?>
+            <h3>Login</h3>
     <form action="./includes/login.inc.php" method="post">
         <input type="text" name="username" placeholder="Username" required>
         <input type="password" name="pwd" placeholder="Password" required>
         <button type="submit">Login</button>
     </form>
+            <?php
+          }
+
+        ?>
+    </h3>
+
+    
+
+    <?php
+     check_login_errors();
+
+    ?>
 
     <h3>SignUp</h3>
     <form action="./includes/signup.inc.php" method="post">
-        <input type="text" name="username" placeholder="Username" required>
-        <input type="password" name="pwd" placeholder="Password" required>
-        <input type="text" name="email" placeholder="E-mail" required>
+       <?php
+
+            signup_inputs();
+        ?>
         <button type="submit">SignUp</button>
     </form>
 
@@ -118,6 +136,12 @@ require_once 'includes/signup_view_inc.php';
 
 
     ?>
+
+    <h3>Logout</h3>
+    <form action="./includes/logout.inc.php" method="post">
+      
+        <button type="submit">Logout</button>
+    </form>
 
 </body>
 </html>
